@@ -3,14 +3,6 @@ import type { AvailableModelsView, AgentProfileView, GatewayObservabilityView, G
 import { notifyRefresh, useAdaptiveResource } from './live-refresh.ts';
 import { agentLogo, providerLogo } from './provider-logos.ts';
 
-interface RoutingGroupView {
-  readonly groupId: string; readonly name: string; readonly strategy: 'order' | 'round';
-  readonly members: readonly { readonly providerId: string; readonly modelId: string }[];
-}
-interface RoutingProfileView {
-  readonly profileId: string; readonly name: string;
-  readonly assignments: readonly { readonly agentId: string; readonly providerId: string; readonly modelId: string }[];
-}
 interface AccountQuotaWindow { readonly name: string; readonly used: number; readonly remainingPercent: number; readonly resetsAt?: string; readonly display?: string }
 interface AccountQuotaCard { readonly provider: string; readonly name: string; readonly plan: string; readonly user: string; readonly checkedAt: string; readonly windows: readonly AccountQuotaWindow[] }
 interface Focus { readonly agent?: string; readonly provider?: string; readonly model?: string }
@@ -35,6 +27,7 @@ function agentFallback(runtime?: string, agentId?: string): { label: string; col
   if (key.includes('claude')) return { label: 'CC', color: '#d97757' };
   return { label: (agentId || 'A').slice(0, 2).toUpperCase(), color: '#64748b' };
 }
+
 function matchesAgent(requestAgent: string, agent: AgentProfileView): boolean {
   const value = (requestAgent || '').toLowerCase();
   if (!value || value === 'unattributed') return false;
@@ -148,21 +141,13 @@ function FlowGraph({ agents, providers, requests, quotas, focus, onFocusAgent, o
 export function RoutingGraphPanel({ session }: { session: SessionView }) {
   const [catalog, setCatalog] = useState<PlatformCatalogView | null>(null);
   const [quotas, setQuotas] = useState<Record<string, number>>({});
-  const [groups, setGroups] = useState<RoutingGroupView[]>([]);
-  const [profiles, setProfiles] = useState<RoutingProfileView[]>([]);
   const [requests, setRequests] = useState<GatewayRequestView[]>([]);
   const [accountCards, setAccountCards] = useState<AccountQuotaCard[]>([]);
   const [invProviders, setInvProviders] = useState<{ id: string; models: string[]; accountCount: number }[]>([]);
   const [focus, setFocus] = useState<Focus | null>(null);
   const [error, setError] = useState('');
-  const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
-  const [groupForm, setGroupForm] = useState({ groupId: '', name: '', strategy: 'order' as 'order' | 'round' });
-  const [selectedMembers, setSelectedMembers] = useState<Record<string, boolean>>({});
-  const [profileForm, setProfileForm] = useState({ profileId: '', name: '' });
-  const [profileAssign, setProfileAssign] = useState<Record<string, string>>({});
 
-  const csrf = session.csrfToken;
   useAdaptiveResource({
     enabled: !!session,
     identity: 'routing:' + (session.identity?.tenantId ?? 'local'),
@@ -170,18 +155,14 @@ export function RoutingGraphPanel({ session }: { session: SessionView }) {
     scopes: ['providers', 'agents', 'platform', 'gateway'],
     intervalMs: () => (requests.length ? 6000 : 20000),
     fetcher: async (signal) => {
-      const [cat, grp, prof, mb, obs, lq, inv] = await Promise.all([
+      const [cat, mb, obs, lq, inv] = await Promise.all([
         fetch('/api/platform/catalog', { signal, credentials: 'same-origin' }),
-        fetch('/api/platform/groups', { signal, credentials: 'same-origin' }),
-        fetch('/api/platform/profiles', { signal, credentials: 'same-origin' }),
         fetch('/api/model-binding', { signal, credentials: 'same-origin' }),
         fetch('/api/gateway/observability', { signal, credentials: 'same-origin' }),
         fetch('/api/magpie/local-quotas', { signal, credentials: 'same-origin' }),
         fetch('/api/magpie/inventory', { signal, credentials: 'same-origin' })
       ]);
       const catalog = cat.ok ? await cat.json() as PlatformCatalogView : null;
-      const groups = grp.ok ? (await grp.json() as { groups?: RoutingGroupView[] }).groups ?? [] : [];
-      const profiles = prof.ok ? (await prof.json() as { profiles?: RoutingProfileView[] }).profiles ?? [] : [];
       const quotas: Record<string, number> = {};
       if (mb.ok) {
         const data = await mb.json() as { catalog?: AvailableModelsView };
@@ -193,12 +174,15 @@ export function RoutingGraphPanel({ session }: { session: SessionView }) {
       const localQuota = lq.ok ? await lq.json() as { cards?: AccountQuotaCard[] } : null;
       const inventory = inv.ok ? await inv.json() as { providers?: { id: string; models?: string[]; accountCount?: number }[] } : null;
       const invProviders = (inventory?.providers ?? []).map((p) => ({ id: p.id, models: p.models ?? [], accountCount: p.accountCount ?? 0 }));
-      return { catalog, groups, profiles, quotas, requests: (observability?.requests ?? []).slice(0, 12), accountCards: localQuota?.cards ?? [], invProviders };
+      return {
+        catalog, quotas, requests: (observability?.requests ?? []).slice(0, 12),
+        accountCards: localQuota?.cards ?? [], invProviders
+      };
     },
     onData: (value) => {
       if (value.catalog) setCatalog(value.catalog);
-      setGroups(value.groups); setProfiles(value.profiles); setQuotas(value.quotas);
-      setRequests(value.requests); setAccountCards(value.accountCards); setInvProviders(value.invProviders);
+      setQuotas(value.quotas); setRequests(value.requests);
+      setAccountCards(value.accountCards); setInvProviders(value.invProviders);
       setBusy(false); setError('');
     },
     onError: (cause) => { setError(cause instanceof Error ? cause.message : '读取失败'); setBusy(false); }
@@ -217,7 +201,7 @@ export function RoutingGraphPanel({ session }: { session: SessionView }) {
       .map((p) => ({ id: p.id, models: [...p.models] } as unknown as ProviderConfigView));
   }, [invProviders, catalog]);
   const agents = catalog?.agents ?? [];
-  const modelRefs = useMemo(() => providers.flatMap((provider) => provider.models.map((model) => ({ providerId: provider.id, modelId: model, ref: provider.id + '|||' + model }))), [providers]);
+  const accountsTotal = invProviders.reduce((sum, provider) => sum + provider.accountCount, 0);
   const cardsByProvider = useMemo(() => {
     const map = new Map<string, AccountQuotaCard[]>();
     for (const card of accountCards) {
@@ -231,34 +215,6 @@ export function RoutingGraphPanel({ session }: { session: SessionView }) {
     ? cardsByProvider.filter(([pid]) => pid.toLowerCase().includes(focus.provider!.toLowerCase()) || focus.provider!.toLowerCase().includes(pid.toLowerCase()))
     : cardsByProvider;
 
-  const post = async (path: string, body: unknown) => {
-    const response = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-daming-csrf': csrf }, body: JSON.stringify(body) });
-    const data = await response.json().catch(() => ({})) as { reason?: string };
-    if (!response.ok) throw new Error(String(data.reason ?? 'request_failed'));
-    return data;
-  };
-  const del = async (path: string) => {
-    const response = await fetch(path, { method: 'DELETE', credentials: 'same-origin', headers: { 'x-daming-csrf': csrf } });
-    if (!response.ok) { const data = await response.json().catch(() => ({})) as { reason?: string }; throw new Error(String(data.reason ?? 'delete_failed')); }
-  };
-
-  const createGroup = async () => {
-    setMsg('');
-    const members = Object.entries(selectedMembers).filter(([, on]) => on).map(([ref]) => { const [providerId, modelId] = ref.split('|||'); return { providerId, modelId }; });
-    try { await post('/api/platform/groups', { groupId: groupForm.groupId.trim(), name: groupForm.name.trim() || groupForm.groupId.trim(), strategy: groupForm.strategy, members }); setMsg('已保存路由组 ' + groupForm.groupId.trim()); setGroupForm({ groupId: '', name: '', strategy: 'order' }); setSelectedMembers({}); notifyRefresh('routing'); }
-    catch (cause) { setMsg(cause instanceof Error ? cause.message : '保存失败'); }
-  };
-  const removeGroup = async (groupId: string) => { setMsg(''); try { await del('/api/platform/groups?id=' + encodeURIComponent(groupId)); notifyRefresh('routing'); } catch (cause) { setMsg(cause instanceof Error ? cause.message : '删除失败'); } };
-  const saveProfile = async () => {
-    setMsg('');
-    const assignments = Object.entries(profileAssign).filter(([, ref]) => ref).map(([agentId, ref]) => { const [providerId, modelId] = ref.split('|||'); return { agentId, providerId, modelId }; });
-    try { await post('/api/platform/profiles', { profileId: profileForm.profileId.trim(), name: profileForm.name.trim() || profileForm.profileId.trim(), assignments }); setMsg('已保存 Profile ' + profileForm.profileId.trim()); setProfileForm({ profileId: '', name: '' }); setProfileAssign({}); notifyRefresh('routing'); }
-    catch (cause) { setMsg(cause instanceof Error ? cause.message : '保存失败'); }
-  };
-  const applyProfile = async (profileId: string) => { setMsg(''); try { const result = await post('/api/platform/profiles/apply', { profileId }) as { applied?: string[] }; setMsg('已应用 ' + profileId + '：切换 ' + (result.applied?.length ?? 0) + ' 个 Agent'); notifyRefresh('routing'); notifyRefresh('agents'); } catch (cause) { setMsg(cause instanceof Error ? cause.message : '应用失败'); } };
-  const removeProfile = async (profileId: string) => { setMsg(''); try { await del('/api/platform/profiles?id=' + encodeURIComponent(profileId)); notifyRefresh('routing'); } catch (cause) { setMsg(cause instanceof Error ? cause.message : '删除失败'); } };
-
-  const canWrite = session.role === 'readwrite';
   const latest = requests[0];
 
   return (
@@ -275,11 +231,10 @@ export function RoutingGraphPanel({ session }: { session: SessionView }) {
         </div>
       </header>
       {error && <div className="error-banner" role="alert">{error}</div>}
-      {msg && <p className="hint" role="status">{msg}</p>}
       <div className="kpi-grid">
         <div className="kpi"><span className="label">供应商</span><div className="value">{providers.length}</div></div>
         <div className="kpi"><span className="label">Agent</span><div className="value">{agents.length}</div></div>
-        <div className="kpi"><span className="label">路由组</span><div className="value">{groups.length}</div></div>
+        <div className="kpi"><span className="label">账号</span><div className="value">{accountsTotal}</div></div>
         <div className="kpi accent"><span className="label">最近请求</span><div className="value">{requests.length}</div></div>
       </div>
 
@@ -355,69 +310,6 @@ export function RoutingGraphPanel({ session }: { session: SessionView }) {
             </div>
           );
         })}
-      </div>
-
-      <div className="status-card" style={{ padding: 16 }}>
-        <div className="card-title"><h3>路由组 / 多模型故障切换 <span className="count">{groups.length}</span></h3><span className="hint">一个额度用完自动换下一个</span></div>
-        {groups.length ? groups.map((group) => (
-          <div className="detected-row" key={group.groupId}>
-            <span className="dm-okpill">{group.strategy}</span><strong>{group.name}</strong>
-            <span className="hint">{group.groupId} · {group.members.length} 成员</span>
-            <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{group.members.map((member, index) => <span className="chip" key={index}>{member.providerId}/{member.modelId}</span>)}</span>
-            {canWrite && <button type="button" className="link-btn" onClick={() => void removeGroup(group.groupId)}>删除</button>}
-          </div>
-        )) : <p className="hint">还没有路由组。</p>}
-        {canWrite && (
-          <div style={{ marginTop: 10, display: 'grid', gap: 8 }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <input placeholder="group id" value={groupForm.groupId} onChange={(event) => setGroupForm({ ...groupForm, groupId: event.target.value })} />
-              <input placeholder="名称(可选)" value={groupForm.name} onChange={(event) => setGroupForm({ ...groupForm, name: event.target.value })} />
-              <select value={groupForm.strategy} onChange={(event) => setGroupForm({ ...groupForm, strategy: event.target.value as 'order' | 'round' })}>
-                <option value="order">order</option><option value="round">round</option>
-              </select>
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-              {modelRefs.map((ref) => (
-                <label key={ref.ref} style={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 12 }}>
-                  <input type="checkbox" checked={!!selectedMembers[ref.ref]} onChange={(event) => setSelectedMembers({ ...selectedMembers, [ref.ref]: event.target.checked })} />
-                  {ref.providerId}/{ref.modelId}
-                </label>
-              ))}
-              {!modelRefs.length && <span className="hint">先在「供应商」页添加供应商模型</span>}
-            </div>
-            <div><button type="button" className="primary-btn" onClick={() => void createGroup()} disabled={!groupForm.groupId.trim()}>保存路由组</button></div>
-          </div>
-        )}
-      </div>
-
-      <div className="status-card" style={{ padding: 16 }}>
-        <div className="card-title"><h3>Profile · 批量切换 LLM <span className="count">{profiles.length}</span></h3><span className="hint">一组 Agent→模型，一键整体切换</span></div>
-        {profiles.length ? profiles.map((profile) => (
-          <div className="detected-row" key={profile.profileId}>
-            <span className="dm-idlepill">profile</span><strong>{profile.name}</strong>
-            <span className="hint">{profile.profileId} · {profile.assignments.length} 条</span>
-            <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{profile.assignments.map((assignment) => <span className="chip" key={assignment.agentId}>{assignment.agentId}→{assignment.providerId}/{assignment.modelId}</span>)}</span>
-            {canWrite && <><button type="button" className="link-btn" onClick={() => void applyProfile(profile.profileId)}>应用</button><button type="button" className="link-btn" onClick={() => void removeProfile(profile.profileId)}>删除</button></>}
-          </div>
-        )) : <p className="hint">还没有 Profile。</p>}
-        {canWrite && (
-          <div style={{ marginTop: 10, display: 'grid', gap: 8 }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <input placeholder="profile id" value={profileForm.profileId} onChange={(event) => setProfileForm({ ...profileForm, profileId: event.target.value })} />
-              <input placeholder="名称(可选)" value={profileForm.name} onChange={(event) => setProfileForm({ ...profileForm, name: event.target.value })} />
-            </div>
-            {agents.length ? agents.map((agent) => (
-              <label key={agent.agentId} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12 }}>
-                <span style={{ minWidth: 130 }}>{agent.name}（{agent.agentId}）</span>
-                <select value={profileAssign[agent.agentId] ?? ''} onChange={(event) => setProfileAssign({ ...profileAssign, [agent.agentId]: event.target.value })}>
-                  <option value="">不改</option>
-                  {modelRefs.map((ref) => <option key={ref.ref} value={ref.ref}>{ref.providerId}/{ref.modelId}</option>)}
-                </select>
-              </label>
-            )) : <span className="hint">先添加 Agent 档案</span>}
-            <div><button type="button" className="primary-btn" onClick={() => void saveProfile()} disabled={!profileForm.profileId.trim()}>保存 Profile</button></div>
-          </div>
-        )}
       </div>
     </section>
   );

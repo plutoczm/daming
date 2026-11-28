@@ -28,6 +28,18 @@ if (typeof navigator !== 'undefined' && /\bElectron\//.test(navigator.userAgent)
   }
 }
 
-const root = document.getElementById('root');
-if (!root) throw new Error('Missing root element');
-createRoot(root).render(<App />);
+async function boot(): Promise<void> {
+  // Qoder Sites 的设计预览会以生产模式从源码直接构建，并带上 __design 令牌；
+  // 公开站与桌面版分别由 .env.demo 和 Host 登录控制，不应受影响。
+  const designPreview = !/\bElectron\//.test(navigator.userAgent)
+    && new URLSearchParams(location.search).has('__design');
+  if (import.meta.env.VITE_DAMING_DEMO === '1' || designPreview) {
+    const { installDemoApi } = await import('./demo/install.ts');
+    installDemoApi();
+  }
+  const root = document.getElementById('root');
+  if (!root) throw new Error('Missing root element');
+  createRoot(root).render(<App />);
+}
+
+void boot();

@@ -128,7 +128,7 @@ export function GatewayObservabilityPanel({ session }: { session: SessionView })
       return await response.json() as GatewayObservabilityView;
     },
     onData: (value) => { setData(value); setError(''); setBusy(false); },
-    onError: (cause) => { setError(cause instanceof Error ? cause.message : '读取失败'); setBusy(false); }
+    onError: () => { setError('暂时读不到观测数据，请确认网关已启动后重试。'); setBusy(false); }
   });
 
   const openContext = async (row: GatewayRequestView) => {

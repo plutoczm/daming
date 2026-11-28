@@ -24,7 +24,7 @@ coverage/
 runtime/
 
 apps/desktop/build/
-apps/desktop/release/
+apps/desktop/release*/
 
 # generated agent junctions & local-only settings
 .claude/skills/

@@ -172,7 +172,9 @@ export function AgentsPanel({ session }: { session: SessionView }) {
             {canWrite && <button type="button" className="link-btn" onClick={() => void removeAgent(agent.agentId)}>删除</button>}
           </div>
         ))}
-        {!customAgents.length && !showAdd && <p className="hint">还没有自定义 Agent。点「＋ 添加」创建可复用的命名 Agent（如评审员、架构师）。</p>}
+        {!customAgents.length && !showAdd && <p className="hint">{canWrite
+          ? '还没有自定义 Agent。点「＋ 添加」创建可复用的命名 Agent（如评审员、架构师）。'
+          : '还没有自定义 Agent。当前为只读演示，实际版可点「＋ 添加」创建可复用的命名 Agent。'}</p>}
         {showAdd && (
           <div style={{ marginTop: 10, display: 'grid', gap: 8 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 8 }}>

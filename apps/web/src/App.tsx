@@ -90,6 +90,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function App() {
   const [session, setSession] = useState<SessionView | null>(null);
+  const [sessionChecked, setSessionChecked] = useState(false);
   const [tasks, setTasks] = useState<TaskSummaryView[]>([]);
   const [portfolio, setPortfolio] = useState<PortfolioDigestView | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -112,6 +113,7 @@ export function App() {
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState('');
+  const [paletteIndex, setPaletteIndex] = useState(0);
   const [viewFlash, setViewFlash] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerRef = useRef<HTMLElement | null>(null);
@@ -182,6 +184,10 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  useEffect(() => {
+    if (paletteOpen) setPaletteIndex(0);
+  }, [paletteOpen, paletteQuery]);
+
   // Hash routing: keeps deep links and remote pages stable across reloads.
   useEffect(() => {
     const onHash = () => {
@@ -217,6 +223,8 @@ export function App() {
         if (active) setSession(current);
       } catch {
         if (active) setError('未认证：请使用 pnpm start:web 打印的带 token 链接打开任务板。');
+      } finally {
+        if (active) setSessionChecked(true);
       }
     })();
     return () => { active = false; };
@@ -372,6 +380,12 @@ export function App() {
   const paletteItems = NAV_FLAT.filter((item) =>
     !paletteQuery.trim() || item.label.includes(paletteQuery.trim()) || item.id.includes(paletteQuery.trim().toLowerCase())
   );
+  const activePaletteIndex = Math.min(paletteIndex, Math.max(0, paletteItems.length - 1));
+
+  useEffect(() => {
+    if (!paletteOpen) return;
+    paletteRef.current?.querySelector<HTMLElement>('button.is-active')?.scrollIntoView({ block: 'nearest' });
+  }, [paletteOpen, activePaletteIndex, paletteItems.length]);
   const scrollProgress = useScrollProgress();
   usePointerSheen();
   const contentRef = useScrollReveal<HTMLDivElement>([tasks.length, session?.csrfToken, activeSection]);
@@ -577,6 +591,20 @@ export function App() {
     }
   };
 
+  // 启动时先校验会话；通过前只显示品牌启动页，避免登录表单在桌面端闪一下。
+  if (!session && !sessionChecked) {
+    return (
+      <main className="login-page">
+        <div className="login-card boot-splash" aria-busy="true" aria-live="polite">
+          <img className="boot-logo" src="/brand/mark-256.png" alt="" width={44} height={44} />
+          <p className="eyebrow">DAMING / LOCAL HOST</p>
+          <h1>大铭任务板</h1>
+          <p className="hint">正在校验本机身份…</p>
+        </div>
+      </main>
+    );
+  }
+
   if (!session) {
     return (
       <main className="login-page">
@@ -697,7 +725,7 @@ export function App() {
               <div className="inbox-card" id="inbox">
                 <div className="card-title">
                   <h3>收件箱 <span className="count">{inboxTasks.length}</span></h3>
-                  <button type="button" className="link-btn" onClick={() => jumpTo('projects')}>查看全部项目</button>
+                  <button type="button" className="link-btn" onClick={() => jumpTo('inbox')}>查看收件箱</button>
                 </div>
                 <ul className="inbox-list">
                   {inboxTasks.slice(0, 6).map((task) => (
@@ -1015,20 +1043,36 @@ export function App() {
           onMouseDown={(event) => { if (event.target === event.currentTarget) setPaletteOpen(false); }}>
           <div className="palette" role="dialog" aria-modal="true" aria-label="命令面板" ref={paletteRef}>
             <input autoFocus value={paletteQuery} aria-label="搜索或跳转"
+              aria-controls="daming-palette-list"
+              aria-activedescendant={paletteItems.length ? 'palette-item-' + paletteItems[activePaletteIndex]?.id : undefined}
               onChange={(event) => setPaletteQuery(event.target.value)}
-              onKeyDown={(event) => { if (event.key === 'Enter' && paletteItems[0]) jumpTo(paletteItems[0].id); }}
-              placeholder="搜索页面、任务、审批…" />
-            <ul>
-              {paletteItems.map((item) => (
-                <li key={item.id}>
-                  <button type="button" className={activeSection === item.id ? 'on' : ''} onClick={() => jumpTo(item.id)}>
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowDown' && paletteItems.length) {
+                  event.preventDefault();
+                  setPaletteIndex(Math.min(activePaletteIndex + 1, paletteItems.length - 1));
+                } else if (event.key === 'ArrowUp' && paletteItems.length) {
+                  event.preventDefault();
+                  setPaletteIndex(Math.max(activePaletteIndex - 1, 0));
+                } else if (event.key === 'Enter' && paletteItems[activePaletteIndex]) {
+                  jumpTo(paletteItems[activePaletteIndex]!.id);
+                }
+              }}
+              placeholder="跳转页面…" />
+            <ul id="daming-palette-list" role="listbox" aria-label="跳转结果">
+              {paletteItems.map((item, index) => (
+                <li key={item.id} role="presentation">
+                  <button type="button" id={'palette-item-' + item.id}
+                    className={[activeSection === item.id ? 'on' : '', index === activePaletteIndex ? 'is-active' : ''].filter(Boolean).join(' ')}
+                    role="option" aria-selected={index === activePaletteIndex}
+                    onMouseEnter={() => setPaletteIndex(index)}
+                    onClick={() => jumpTo(item.id)}>
                     <Icon name={item.icon} className="ic" /><span>{item.label}</span>
                   </button>
                 </li>
               ))}
               {!paletteItems.length && <li className="inbox-empty">没有匹配项</li>}
             </ul>
-            <p className="hint">Enter 跳转 · Esc 关闭 · Ctrl K 再次打开</p>
+            <p className="hint">↑↓ 选择 · Enter 跳转 · Esc 关闭</p>
           </div>
         </div>
       )}

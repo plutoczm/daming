@@ -32,6 +32,7 @@
     "probe:dsh": "node scripts/probe-dsh.mjs",
     "probe:isolation": "node scripts/probe-isolation.mjs",
     "build:web": "corepack pnpm --filter @daming/web build",
+    "build:web:demo": "corepack pnpm --filter @daming/web build:demo",
     "test:web:browser": "node scripts/web-browser-smoke.mjs",
     "verify:ui-v4": "node scripts/ui-v4-verify.mjs",
     "test:codex:magpie": "node scripts/codex-magpie-smoke.mjs",

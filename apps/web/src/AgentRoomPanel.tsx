@@ -152,7 +152,7 @@ export function AgentRoomPanel({ session }: { session: SessionView }) {
                 <div className="hint" style={{ fontSize: 11 }}>{room.members.length} 成员 · {room.messages.length} 条</div>
               </button>
             </div>
-          )) : <p className="hint">还没有群。点右上「新建群」把全部 Agent 拉进来。</p>}
+          )) : <p className="hint">{canWrite ? '还没有群。点右上「新建群」把全部 Agent 拉进来。' : '还没有群。当前为只读演示，实际版可在右上「新建群」把全部 Agent 拉进来。'}</p>}
           {canWrite && rooms.length > 0 && <p className="hint" style={{ fontSize: 10.5, marginTop: 6 }}>右键群名可重命名 / 解散</p>}
         </aside>
 
@@ -231,7 +231,9 @@ export function AgentRoomPanel({ session }: { session: SessionView }) {
           ) : (
             <div className="empty-card" style={{ margin: 'auto', padding: 40 }}>
               <h3>还没有协作群</h3>
-              <p>点右上「新建群（拉全部 Agent）」，把 DSH / Codex / Claude 等 Agent 拉进同一个群。</p>
+              <p>{canWrite
+                ? '点右上「新建群（拉全部 Agent）」，把 DSH / Codex / Claude 等 Agent 拉进同一个群。'
+                : '当前为只读演示。实际版可点右上「新建群（拉全部 Agent）」，把 DSH / Codex / Claude 等 Agent 拉进同一个群。'}</p>
             </div>
           )}
         </div>
@@ -247,7 +249,7 @@ export function AgentRoomPanel({ session }: { session: SessionView }) {
           </div>
         );
       })()}
-      <p className="hint" style={{ fontSize: 11 }}>说明：当前 Agent 发言为离线 fixture（按角色模拟讨论内容，用于打通流程与界面）；接真实模型只需替换服务端 responder，群与消息契约不变。</p>
+      <p className="hint" style={{ fontSize: 11 }}>说明：演示版中的 Agent 发言按角色模拟，用于展示讨论流程；接入真实模型后群与消息契约不变。</p>
     </section>
   );
 }

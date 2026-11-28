@@ -2467,6 +2467,30 @@ export async function startBoardHost(options: BoardHostOptions): Promise<BoardHo
           sendJson(res, 200, { cards: quotaCards });
           return;
         }
+        if (url.pathname === '/api/magpie/checkins' && req.method === 'GET') {
+          if (!initialized || !principal) throw new HttpError(401, 'persistent_identity_required');
+          const checkinFile = join(process.env.USERPROFILE ?? '', '.config', 'magpie', 'plugin-checkin.json');
+          let items: unknown[] = [];
+          if (existsSync(checkinFile)) {
+            try {
+              const raw = JSON.parse(readFileSync(checkinFile, 'utf8')) as Record<string, {
+                day?: string; at?: string; outcome?: string; credit?: number; streak?: number; msg?: string;
+              }>;
+              items = Object.entries(raw).map(([key, value]) => {
+                const [provider = '', account = ''] = key.split('|');
+                return {
+                  provider, account,
+                  day: value.day ?? '', at: value.at ?? '', outcome: value.outcome ?? '',
+                  ...(typeof value.credit === 'number' ? { credit: value.credit } : {}),
+                  ...(typeof value.streak === 'number' ? { streak: value.streak } : {}),
+                  ...(value.msg ? { message: value.msg } : {})
+                };
+              });
+            } catch { items = []; }
+          }
+          sendJson(res, 200, { items });
+          return;
+        }
         if (url.pathname === '/api/notifications' && req.method === 'GET') {
           if (!initialized || !principal) throw new HttpError(401, 'persistent_identity_required');
           sendJson(res, 200, notifications().list());

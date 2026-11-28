@@ -1,0 +1,42 @@
+{
+  "schema": "daming.ui-provider-logos.v1",
+  "generatedAt": "2026-11-27T00:00:00.000Z",
+  "title": "供应商真实品牌 Logo + 品牌名展示",
+  "request": "供应商 logo 应该联网搜索那些真实企业相对应 logo",
+  "approach": {
+    "source": "simple-icons 官方图标库（jsDelivr CDN 拉取），本地托管于 apps/web/public/logos，避免桌面端运行时外链与隐私问题",
+    "match": "provider-logos.ts 的 id/名称/账号名归一规则：deepseek→DeepSeek、codex-sub→OpenAI、local-ollama→Ollama；未命中时回退首字母徽标",
+    "naming": "供应商行优先显示清单里的品牌名（DeepSeek / Codex 订阅 / 本机 Ollama），providerId 保留在 title 提示中"
+  },
+  "changes": {
+    "ProvidersPanel.tsx": "pv-mark 渲染 providerLogo(providerId, displayName, accountLabels)；新增 displayName 字段",
+    "styles.css": "新增 .pv-mark.has-logo（白底细边框）与 18×18 logo 尺寸",
+    "logos": [
+      "apps/web/public/logos/deepseek.svg（fill #4D6BFE）",
+      "apps/web/public/logos/openai.svg（fill #0B0B0B）",
+      "apps/web/public/logos/ollama.svg（fill #000000）"
+    ]
+  },
+  "verified": {
+    "typecheck": { "command": "corepack pnpm typecheck", "exit": 0 },
+    "buildWeb": { "command": "corepack pnpm build:web", "exit": 0, "asset": "dist/assets/index-BqBp00dp.js", "bytes": 496060 },
+    "buildWebDemo": { "command": "corepack pnpm build:web:demo", "exit": 0, "asset": "dist/assets/index-nzOQGrlA.js" },
+    "browser": {
+      "command": "node .cache/ui-review/verify-after.mjs（vite preview :5177，headless Chrome CDP）",
+      "checks": 23,
+      "passed": 23,
+      "consoleErrors": [],
+      "logoChecks": [
+        { "src": "/logos/deepseek.svg", "loaded": true },
+        { "src": "/logos/openai.svg", "loaded": true },
+        { "src": "/logos/ollama.svg", "loaded": true }
+      ],
+      "screenshot": ".cache/ui-review/after/22-providers-after.png"
+    }
+  },
+  "notes": [
+    "品牌标志仅用于识别供应商，商标归各公司所有。",
+    "路由图与协作群此前已使用同一套本地品牌资产，本次只补齐供应商列表。",
+    "供应商清单缺失时仍用彩色首字母回退，不出现空白图标。"
+  ]
+}

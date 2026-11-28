@@ -1,0 +1,37 @@
+{
+  "schema": "daming.ui-demo-no-login.v1",
+  "generatedAt": "2026-11-27T00:00:00.000Z",
+  "title": "公开演示免登录 + Qoder 源码预览自动进入演示态",
+  "request": "不应该有这个用户名登录，是个人都能用",
+  "diagnosis": {
+    "public": "公开站构建本身已是演示版（.env.demo → installDemoApi），线上根路径无登录页。",
+    "workbench": "Qoder Sites 的源码预览以生产模式构建源码，未带演示开关，因此显示真实 Host 的登录页。",
+    "transientBlank": "发布切换瞬间 CDN 仍返回旧 index，旧 assets 已被替换为 404，出现短暂空白；新 index 一致后恢复。"
+  },
+  "change": {
+    "file": "apps/web/src/main.tsx",
+    "behavior": "非 Electron 且地址带 Qoder 设计预览令牌 __design 时，同样安装只读演示 API；真实 Host 登录与桌面端不受影响。"
+  },
+  "verified": {
+    "typecheck": { "command": "corepack pnpm typecheck", "exit": 0 },
+    "production": { "asset": "dist/assets/index-BFYxNAS2.js", "designQuery": "?__design=test → 演示态、无登录", "plainQuery": "/ → 真实登录页" },
+    "demoBuild": { "asset": "dist/assets/index-CQW5BQA9.js" },
+    "live": {
+      "url": "https://daming-governance-zy7llmrrefq.qoder.zone",
+      "index": "assets/index-CQW5BQA9.js",
+      "login": false,
+      "demoBanner": true,
+      "providers": 3,
+      "logosLoaded": 3,
+      "consoleErrors": [],
+      "screenshots": [
+        ".cache/ui-review/after/29-live-root.png",
+        ".cache/ui-review/after/28-live-providers.png"
+      ]
+    }
+  },
+  "notes": [
+    "真实桌面/本机 Host 的登录仍是安全边界，未移除。",
+    "源码预览若停留在旧画面，需在预览面板点一次刷新。"
+  ]
+}

@@ -3,6 +3,9 @@ import type { PlatformCatalogView, SessionView } from '@daming/contracts';
 import { notifyRefresh, useAdaptiveResource } from './live-refresh.ts';
 
 interface GatewayStatus { state: 'stopped' | 'starting' | 'running' | 'failed'; port: number; providersFile: string; scriptPath: string; reason: string }
+const GW_STATE_LABEL: Record<GatewayStatus['state'], string> = {
+  stopped: '已停止', starting: '启动中', running: '运行中', failed: '启动失败'
+};
 
 export function PlatformStatusPanel({ session }: { session: SessionView }) {
   const [catalog, setCatalog] = useState<PlatformCatalogView | null>(null);
@@ -72,7 +75,7 @@ export function PlatformStatusPanel({ session }: { session: SessionView }) {
       </div>
 
       <div className="status-card" style={{ padding: 16 }}>
-        <div className="card-title"><h3>网关引擎</h3><span className={gwRunning ? 'dm-okpill' : 'dm-idlepill'}>{gw?.state ?? '未启动'}</span></div>
+        <div className="card-title"><h3>网关引擎</h3><span className={gwRunning ? 'dm-okpill' : 'dm-idlepill'}>{gw ? GW_STATE_LABEL[gw.state] : '未启动'}</span></div>
         <div className="dm-model-line"><div className="row"><span>端口</span><b>{gw?.port ?? '—'}</b></div></div>
         <div className="dm-model-line"><div className="row"><span>供应商配置</span><b style={{ maxWidth: 520, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{gw?.providersFile ?? '—'}</b></div></div>
         {gw?.reason && <p className="hint">原因：{gw.reason}</p>}

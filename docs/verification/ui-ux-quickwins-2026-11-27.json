@@ -1,0 +1,82 @@
+{
+  "schema": "daming.ui-ux-quickwins.v1",
+  "generatedAt": "2026-11-27T00:00:00.000Z",
+  "title": "UI 体验快赢 · 全局一致性 + 命令面板键盘 + 演示态文案",
+  "request": "对这个 UI 还有什么能够提升的？加强用户使用体验 / 需要，然后帮我进行验收",
+  "scope": {
+    "in": [
+      "演示横幅从左下移到居中底部，压缩文案，不再遮挡侧栏底部与实时同步状态",
+      "总览「查看收件箱」链接可点击并真正进入收件箱",
+      "命令面板支持 ↑↓ 选择、Enter 跳转、Esc 关闭，补齐 role=listbox/option 与 aria-activedescendant，输入框占位符改为「跳转页面…」",
+      "演示只读态去掉裸错误码（observability_unavailable 等）与指向不存在按钮的引导文案",
+      "网关引擎状态胶囊本地化（running → 运行中），避免英文枚举泄漏",
+      "补齐演示 fixture：供应商 3 / 模型 4 / Agent 3、通知 5 通道、平台状态运行中，页面间数字与状态不再互相矛盾"
+    ],
+    "out": [
+      "不改后端契约、不改任务状态语义、不放宽权限",
+      "不做新的信息架构调整（侧栏分组顺序、移动端导航形态留作后续）",
+      "未引入运行时依赖"
+    ]
+  },
+  "changes": {
+    "App.tsx": "命令面板键盘导航 + aria 状态 + 滚动保持可视；总览收件箱链接改为按钮跳转 inbox",
+    "styles.css": "命令面板 .is-active 选中态（brand-soft 底 + 内描边），与 hover/当前页态区分",
+    "demo/install.ts": "横幅居中底部 z-index 130、轻量文案；新增 /api/magpie/inventory、/api/model-binding、/api/platform/gateway/status、/api/notifications、/api/gateway/observability、/api/crew/overview、/api/pipeline/runs、/api/rooms 演示路由",
+    "demo/fixtures.ts": "新增 modelBinding、magpieInventory、notificationsHub、gatewayObservability、crewOverview、pipelineRuns、agentRooms、platformGatewayStatus",
+    "ProvidersPanel.tsx / AgentsPanel.tsx / AgentRoomPanel.tsx": "只读演示态使用可执行的真实说明，不再指向会被 403 的写入按钮；协作群去掉 fixture 术语",
+    "GatewayObservabilityPanel.tsx": "读取失败提示去掉裸错误码",
+    "PlatformStatusPanel.tsx": "网关状态胶囊用 GW_STATE_LABEL 输出中文"
+  },
+  "verified": {
+    "typecheck": { "command": "corepack pnpm typecheck", "root": 0, "web": 0 },
+    "buildWeb": { "command": "corepack pnpm build:web", "exit": 0, "asset": "dist/assets/index-whjPdo3M.js", "bytes": 495890 },
+    "buildWebDemo": { "command": "corepack pnpm build:web:demo", "exit": 0, "asset": "dist/assets/index-Ddm__a-V.js", "bytes": 497140 },
+    "browser": {
+      "command": "node .cache/ui-review/verify-after.mjs（vite preview :5177，1600×1000，headless Chrome CDP）",
+      "ok": true,
+      "checks": 21,
+      "passed": 21,
+      "consoleErrors": [],
+      "screenshots": [
+        ".cache/ui-review/after/20-overview.png",
+        ".cache/ui-review/after/21-palette-keyboard.png",
+        ".cache/ui-review/after/22-providers-after.png",
+        ".cache/ui-review/after/23-notifications-after.png",
+        ".cache/ui-review/after/24-gateway-after.png",
+        ".cache/ui-review/after/25-platform-after.png",
+        ".cache/ui-review/after/26-pipeline-after.png",
+        ".cache/ui-review/after/27-room-after.png"
+      ],
+      "result": ".cache/ui-review/after/result.json"
+    }
+  },
+  "checks": [
+    { "name": "演示横幅不遮挡侧栏底部", "ok": true },
+    { "name": "演示横幅文案已精简", "ok": true },
+    { "name": "总览收件箱链接文案", "ok": true, "detail": "查看收件箱" },
+    { "name": "点击后进入收件箱", "ok": true },
+    { "name": "命令面板占位符不再承诺搜索结果", "ok": true, "detail": "跳转页面…" },
+    { "name": "命令面板方向键高亮", "ok": true, "detail": "↓↓ 选中「项目」" },
+    { "name": "命令面板 aria 状态同步", "ok": true, "detail": "aria-selected=true 且 activedescendant 指向同一条目" },
+    { "name": "命令面板 Enter 跳转", "ok": true },
+    { "name": "供应商页有预置数据", "ok": true, "detail": "3 供应商 / 4 模型 / 4 供应商卡片" },
+    { "name": "供应商页无错误横幅", "ok": true },
+    { "name": "通知页渲染配置面板", "ok": true, "detail": "远程接管 + 5 通道" },
+    { "name": "通知页无读取失败提示", "ok": true },
+    { "name": "网关页无裸错误码", "ok": true },
+    { "name": "网关页空态正常", "ok": true },
+    { "name": "平台状态与总览一致（运行中）", "ok": true },
+    { "name": "网关状态胶囊已本地化", "ok": true, "detail": "pill=运行中，正文无 running/stopped/starting/failed" },
+    { "name": "执行链无编队读取错误", "ok": true },
+    { "name": "执行链编队空态正常", "ok": true },
+    { "name": "协作群只读文案准确", "ok": true },
+    { "name": "协作群无 fixture 术语", "ok": true },
+    { "name": "页面无运行时错误", "ok": true }
+  ],
+  "notes": [
+    "验收基于 build:web:demo 产物（演示模式由 .env.demo + installDemoApi 注入），真实构建 build:web 同时通过。",
+    "21 项检查全部通过、控制台 0 错误；截图位于 .cache/ui-review/after/（缓存目录，不入库）。",
+    "命令面板选中态截图 21 为按下 ↓ 前拍摄，键盘态断言以 DOM 结果为准。",
+    "仍待后续处理：侧栏分组顺序与执行链/编队的信息层级、移动端导航形态、偏小的正文与辅助字号。"
+  ]
+}
