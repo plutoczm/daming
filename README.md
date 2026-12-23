@@ -1,16 +1,19 @@
 # daming
 
-**[在线演示](https://plutoczm.github.io/daming/)　·　[交互式压测报告](https://plutoczm.github.io/daming/performance.html)　·　[任务审计源码](services/task-audit/)　·　[故障恢复测试](services/task-audit/tests/integration.py)**
+**[桌面端交互演示](https://plutoczm.github.io/daming/)　·　[交互式压测报告](https://plutoczm.github.io/daming/performance.html)　·　[任务审计源码](services/task-audit/)　·　[故障恢复测试](services/task-audit/tests/integration.py)**
 
 daming 是面向本地项目的多 Agent 任务协作平台。执行引擎记录任务状态、审批和交付结果。独立的审计服务通过只读采集同步事件，提供历史查询、失败统计和消费积压监控。
 
-## 体验一次任务交付
+## 体验桌面工作流
 
-1. 打开[在线演示](https://plutoczm.github.io/daming/)，选择「双 Agent」或「主控派工」，点击「运行演示」。
-2. 查看各步输入与输出，下载由 12 条合成任务汇总出的 Markdown 周报。
-3. 点击「模拟消息丢失」，展开事件记录，观察已入库事件如何在补发后被确认，积压归零。
+1. 打开[在线演示](https://plutoczm.github.io/daming/)，从「工作概览」进入「体验项目协作」。也可以[直接进入团队周报群](https://plutoczm.github.io/daming/#room?project=demo-weekly)。
+2. 保留预填的周报任务，选择「双 Agent」或「主控派工」，勾选模拟运行并点击「发送任务」。查看群里各成员的回复，下载由 12 条合成任务汇总的 Markdown 周报。
+3. 进入「执行链」，选择 demo-weekly，点开节点查看上下游和任务详情。也可以去「收件箱」处理待办，或在「噜噜」发送「帮我整理本周任务」。
+4. 打开独立的[审计实验](https://plutoczm.github.io/daming/audit.html)，运行样例，再点击「模拟消息丢失」，观察补发后积压归零的过程。
 
-GitHub Pages 在浏览器内模拟这两种协作流程，不需要登录或 API Key，页面不连接真实模型或数据库。演示把补发等待缩短为 3 秒。真实的 60 秒补发、消息接管及并发写入校验可在[本地容器测试](services/task-audit/README.md)中复现。公开仓库保留已有任务引擎和桌面端基线，本次独立增加审计服务及演示，未同步全部桌面端改动。
+在线演示使用桌面端的 React 页面、导航和样式。浏览器用合成数据模拟业务操作，刷新会重置任务和配置。无需登录或 API Key，请勿输入真实凭据。演示不访问本地项目、模型、飞书或数据库。审计实验将补发等待缩短到 3 秒，真实的 60 秒补发、消息接管及并发写入校验可用[本地容器测试](services/task-audit/README.md)复现。
+
+公开仓库保留原有桌面端源码基线，另含任务审计服务和网页演示构建产物。在线演示使用更新的桌面界面，未同步全部本地开发改动。
 
 ## 后端实现
 
@@ -33,7 +36,7 @@ node --test tests/export.test.mjs
 python -X utf8 tests/integration.py
 ```
 
-[演示源文件](showcase/)可直接用浏览器打开 index.html。桌面端的真实付费执行仍受预算、授权与核验限制。
+本地预览[演示构建产物](showcase/)可在仓库根目录运行 `python -m http.server 8000 --bind 127.0.0.1 --directory showcase`，再访问 [localhost](http://127.0.0.1:8000/)。桌面端的真实付费执行仍受预算、授权与核验限制。
 
 ## 工程校验
 
