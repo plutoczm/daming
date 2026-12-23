@@ -1,0 +1,111 @@
+/* Shared navigation, input feedback, and data views */
+.app-rail .rail-actions button[aria-current="page"] {background:var(--rail-active-bg);color:var(--ink);font-weight:650}
+.app-main :is(.ux-directory,.ux-intro,.ux-questions,.ux-gateway-empty,.ux-route-selection,.quota-board) a {text-decoration:none;color:var(--brand);font-weight:600;font-size:13px}
+.app-main .ux-intro a.primary-btn {color:var(--surface);flex:none}
+.app-main :is(.ux-directory,.ux-questions,.ux-gateway-empty,.ux-route-selection,.quota-board) a:hover {text-decoration:underline}
+.ux-guides {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.ux-guides a {display:flex;align-items:flex-start;gap:14px;padding:21px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-xs);text-decoration:none}
+.ux-guides a:hover {border-color:var(--brand-line);background:var(--surface-2)}
+.ux-guides a .ic,.ux-group-icon {color:var(--brand);background:var(--brand-soft);border-radius:12px;flex:none;box-sizing:border-box;padding:10px;width:42px;height:42px}
+.ux-guides a span:last-child {margin-left:auto;color:var(--muted);font-size:18px}
+.ux-guides strong {font-size:15px}
+.ux-guides small {display:block;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.7}
+.ux-directory,.ux-questions,.ux-intro {padding:22px 24px}
+.ux-intro,.ux-form-head,.ux-form-actions,.ux-route-selection,.ux-event-picks,.ux-chips {display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ux-intro,.ux-form-head,.ux-route-selection {justify-content:space-between}
+.ux-intro h2 {font-size:20px;margin:0}
+.ux-intro p,.ux-questions p,#platform p.hint,.ux-form-head span,.ux-form-actions span {color:var(--muted);font-size:13px;line-height:1.7;margin:6px 0 0}
+.ux-questions h3 {margin:0 0 14px}
+.ux-directory details,.ux-questions details {border-top:1px solid var(--line-2);padding:14px 0}
+.ux-directory details:last-child,.ux-questions details:last-child {padding-bottom:0}
+.ux-path summary,.ux-directory summary,.ux-questions summary {cursor:pointer;font-size:14px}
+.ux-path {margin:10px 0}
+.ux-path summary,.ux-path code {font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.ux-directory summary img {vertical-align:middle;margin:0 10px}
+.ux-directory summary span {float:right;color:var(--muted);font-size:13px}
+.ux-chips {padding:12px 0 0 24px;gap:6px}
+.ux-chips .chip {white-space:normal;overflow-wrap:anywhere}
+.ux-event-picks {gap:4px}
+.ux-feedback {color:var(--brand);background:var(--brand-soft);padding:10px 15px;border-radius:10px;margin:0}
+.masking-page :is(input:not([type=checkbox]),textarea),.settings-page input[type=password] {background:var(--surface-2);border:1px solid var(--line);padding:10px 12px;border-radius:9px;min-width:0;color:var(--ink);font:inherit}
+.masking-page input:not([type=checkbox]) {flex:auto}
+.masking-page textarea {width:100%;resize:vertical;line-height:1.7}
+.masking-page :is(.card-title,.status-card>div:has(textarea),.status-card>div:has(.primary-btn)) {flex-wrap:wrap}
+.masking-page input[type=checkbox] {accent-color:var(--brand);width:16px;height:16px}
+.masking-page .chip {white-space:normal;overflow-wrap:anywhere}
+.settings-page .settings-row {gap:14px;flex-wrap:wrap}
+.settings-page .settings-row span:first-child {flex:1 1 220px}
+.settings-page .settings-row em {line-height:1.6}
+#inbox-new-task.inbox-create {width:100%;max-width:none;gap:18px;padding:22px 24px}
+#inbox-new-task label {display:grid;gap:8px;min-width:0;font-weight:600;color:var(--ink-2);font-size:13px}
+#inbox-new-task :is(input,textarea,select) {width:100%;max-width:none;font:inherit;font-weight:400;line-height:1.55}
+.ux-form-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+#inbox-new-task :is(.execution-project-picker,.pipeline-picker) {width:100%;max-width:none}
+.project-workspace .project-catalog {grid-template-columns:repeat(auto-fit,minmax(min(324px,100%),1fr))}
+.project-workspace .catalog-links {flex-wrap:wrap;gap:8px}
+.catalog-state[data-state=frozen] {background:var(--ok-soft);color:var(--ok)}
+@media (min-width:950px) {
+  .catalog-item:only-child {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 32px;align-items:center}
+  .catalog-item:only-child .catalog-directory {grid-column:1;grid-row:2}
+  .catalog-item:only-child .catalog-progress {grid-column:2;grid-row:2;margin-top:0}
+  .catalog-item:only-child .catalog-links {grid-column:1/-1;justify-content:flex-end;gap:22px}
+}
+.app-content:has(>.group-shell) {padding-bottom:24px}
+.app-content .group-shell {height:calc(100dvh - 110px)}
+@media(max-width:1080px) {.app-content .group-shell {height:calc(100dvh - 184px)}}
+.ux-form-actions {justify-content:flex-end}
+.ux-form-actions span {margin-right:auto;color:var(--warn)}
+.ux-form-actions button {width:auto;min-width:76px}
+#inbox-new-task .ghost-btn {background:var(--surface);border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.ux-route-selection {background:var(--brand-soft);color:var(--ink);font-size:13px;border-radius:10px;padding:12px 16px;overflow-wrap:anywhere}
+.rflow-node {cursor:pointer}
+.rflow-node:is(:hover,:focus-visible) rect {stroke:var(--brand);stroke-width:2}
+.rflow-base {stroke-dasharray:5 7}
+.rflow-node image,.ml-agent .ml-avatar:has(img),.ux-directory summary img {background:var(--surface)}
+.ml-agent .ml-avatar:has(img) {background:var(--surface-2);border:1px solid var(--line)}
+:root[data-theme="night"] :is(.ml-agent .ml-avatar:has(img),.ux-directory summary img) {background:var(--ink);border-radius:8px}
+:root[data-theme="night"] .rflow-node :is(image[href*="openai"],image[href*="ollama"]) {filter:invert(1)}
+#routing button.detected-row {color:var(--ink);font:inherit;width:100%;border:0;background:transparent;cursor:pointer;text-align:left}
+#routing button.detected-row:hover {background:var(--surface-2)}
+#gateway .kpi-grid {grid-template-columns:repeat(6,minmax(0,1fr))}
+#gateway .value {font-size:clamp(16px,1.7vw,25px);overflow-wrap:anywhere}
+.ux-gateway-empty {padding:50px 20px}
+.ux-gateway-empty a {display:inline-block;margin-top:12px}
+@media (prefers-reduced-motion:reduce) { .rflow-dot {display:none} }
+@media (min-width:1081px) and (max-height:820px) {
+  .app-rail {padding-block:10px}
+  .app-rail .rail-group {margin:6px 0;padding-block:0}
+  .app-rail .rail-brand {padding-bottom:4px}
+  .app-rail .rail-nav button,.app-rail .rail-actions button {padding-block:5px;min-height:31px}
+  .app-rail .rail-foot {padding-top:5px}
+}
+@media (max-width:1200px) {
+  #gateway .kpi-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:1080px) {
+  .app-shell,.app-shell:has(.lulu-chat) {grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);align-content:start}
+  .app-shell .app-rail {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));height:auto;position:relative;gap:3px;padding:8px 10px;align-self:start}
+  .app-rail :is(.rail-nav-wrap,.rail-group-wrap,.rail-nav,.rail-foot,.rail-actions) {display:contents}
+  .app-rail :is(.rail-group,.rail-version,.rail-brand div) {display:none}
+  .app-rail .rail-brand {justify-content:center;padding:0}
+  .app-rail .rail-logo {width:26px;height:26px}
+  .app-rail :is(.rail-actions,.rail-nav) button {display:flex;justify-content:center;align-items:center;width:100%;gap:5px;padding:7px 1px;min-height:35px;font-size:12px}
+  .app-shell .app-main .topbar {min-height:38px;height:38px;padding:6px 20px}
+}
+@media (max-width:760px) {
+  .app-shell .app-rail {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .app-rail .rail-brand {display:none}
+  .ux-form-options {grid-template-columns:1fr}
+  .app-main .page-head,.app-main .page-head .ml-actions {flex-wrap:wrap;gap:8px}
+  .app-main .page-head .ml-actions button {padding-inline:10px}
+  .app-main .page-head .ml-actions {width:100%}
+  .app-main .page-head .ml-actions .primary-btn {margin-left:auto}
+  .app-shell .app-main .topbar {display:none}
+  .app-main .app-content:not(:has(>.lulu-chat)) {padding:16px}
+  .app-main .kpi-grid,#gateway .kpi-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px) {
+  .app-rail :is(.rail-actions,.rail-nav) button .ic {display:none}
+  #inbox-new-task.inbox-create {padding:16px}
+  .masking-page .status-card>div:has(>label) {grid-template-columns:1fr!important}
+}

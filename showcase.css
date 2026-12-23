@@ -1,0 +1,14 @@
+.topbar .public-links{margin-left:auto;display:flex;align-items:center;gap:18px;white-space:nowrap;font-size:12px;font-weight:600}
+.public-links a{color:var(--muted);text-decoration:none}
+.public-links a:hover{color:var(--brand)}
+.topbar .demo-indicator{font-size:11px;padding:3px 8px;border-radius:7px;background:var(--brand-soft);color:var(--brand);font-weight:600;white-space:nowrap}
+.public-start{text-decoration:none;white-space:nowrap}
+@media(max-width:650px){.topbar .public-links{gap:10px;font-size:11px}.topbar .crumb-brand,.topbar .crumb-sep{display:none}.topbar .demo-indicator{padding-inline:4px}.topbar .topbar-crumb{gap:5px}.public-start{padding-inline:10px;font-size:12px}}
+.mobile-demo{display:none}
+@media(max-width:760px){
+ .mobile-demo{display:flex;align-items:center;background:var(--surface,#fff);gap:12px;padding:10px 14px 2px;font-size:11px;white-space:nowrap}
+ .mobile-demo b{color:var(--brand);margin-right:auto}
+ .mobile-demo a{text-decoration:none;color:var(--muted)}
+ .app-main .topbar{display:none!important}
+ .app-rail .rail-nav button,.app-rail .rail-actions button{min-height:31px}
+}

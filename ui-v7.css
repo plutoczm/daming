@@ -1,0 +1,95 @@
+/* =========================================================================
+   UI v7 · 打磨层 (Polish, 2026-12-05)
+   -------------------------------------------------------------------------
+   在 ui-v6 (Cobalt 外观 + NodeMesh 动效) 之上，继续做“克制、成体系”的
+   排版节奏 / 表面质感 / 微动效收尾。仍然【纯增量覆盖】：
+   - 不改 styles.css / theme.css / ui-v6.css 任何既有规则；
+   - 全部颜色取既有 token，day(暖纸)/night(夜空) 自动跟随；
+   - 动效只在真实状态类或真实交互(hover)上触发，减少动态下全部降级；
+   - 删掉本文件与 index.html 对应 <link> 即可 100% 回滚。
+   ========================================================================= */
+
+/* ---- 1. 真标题用展示字体（补齐 v6 只覆盖 h1、页面实际用 h2 的缺口） ------ */
+.overview-head h2,
+.page-head h2,
+.exec-graph__head h3,
+.panel-heading h3 {
+  font-family: "Daming Display", Inter, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+.overview-head h2,
+.page-head h2 { letter-spacing: -.032em; }
+
+/* ---- 2. 区块标题的品牌竖笔：让面板/执行图头更成体系 ----------------------- */
+.panel-heading h3 { position: relative; padding-left: 13px; }
+.panel-heading h3::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 15px;
+  margin-top: -7.5px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--brand) 0%, var(--brand-2) 100%);
+  box-shadow: 0 0 10px -2px var(--brand);
+}
+
+/* ---- 3. 次级 KPI 卡的指针微光（复用 motion.ts 已写入的 --sheen-x/--sheen-y） */
+.kpi { position: relative; }
+.kpi:not(.accent)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(240px circle at var(--sheen-x, -999px) var(--sheen-y, -999px), var(--sheen), transparent 60%);
+  opacity: 0;
+  transition: opacity var(--dur-2, 180ms) var(--ease);
+}
+.kpi:not(.accent):hover::before { opacity: 1; }
+
+/* ---- 4. 空态圆球轻微上浮，让“空”也有一点生气（非数据、纯装饰） ------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .empty-orb { animation: dm7-orb-float 6s var(--ease) infinite; }
+}
+@keyframes dm7-orb-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+/* ---- 5. Toast 入场：自底部轻推入，替代硬弹出 ------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .toast { animation: dm7-toast-in .28s var(--ease-spring) both; }
+}
+@keyframes dm7-toast-in {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- 6. 抽屉标题常驻：长内容滚动时任务名/关闭键始终可达 -------------------- */
+.task-drawer .drawer-head { position: sticky; top: 0; z-index: 6; }
+
+/* ---- 7. 导航激活项的柔和品牌辉光（配合 theme.css 的左侧竖条） -------------- */
+.rail-nav button.active::before { box-shadow: 0 0 12px 0 var(--brand); }
+
+/* ---- 8. 真实运行态的状态点呼吸（执行链/协作组/看板 运行指示） -------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .exec-state--running i,
+  .crew-state--running i,
+  .dot-run { animation: dm6-breathe 1.8s var(--ease) infinite; }
+}
+
+/* ---- 9. 尊重“减少动态效果”：关闭本层新增的一切动效/过渡 ------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .empty-orb,
+  .toast,
+  .kpi:not(.accent)::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .exec-state--running i,
+  .crew-state--running i,
+  .dot-run { animation: none !important; }
+  .task-drawer .drawer-head { position: static; }
+}
