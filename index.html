@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="daming 多 Agent 协作体验。跟踪任务规划、执行与审查，动手模拟 Redis 消息丢失和自动补发，查看审计服务实测报告。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>daming · 多 Agent 任务协作与审计</title>
+<link rel="icon" href="mark.png"><link rel="stylesheet" href="style.css">
+<script defer src="demo.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+ <a href="./" class="logo"><img src="mark.png" width="35" height="35" alt="">daming</a>
+ <nav><a href="performance.html">压测报告 ↗</a><a class="git" href="https://github.com/plutoczm/daming">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+ <section class="intro"><div><h1>多 Agent 任务协作与审计</h1>
+ <p>查看协作产物，模拟消息丢失与恢复。</p></div>
+ <span class="offline">浏览器模拟 · 无需登录</span></section>
+ <section class="mission">
+  <div class="task"><div class="doc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4"/></svg></div><div><h2>生成一份任务周报</h2>
+  <p>汇总 12 条样例任务，分析失败原因并下载报告。</p></div></div>
+  <div class="controls"><div class="switcher" role="group" aria-label="编排模式"><button id="pair" aria-pressed="true">双 Agent</button><button id="team" aria-pressed="false">主控派工</button></div>
+  <button id="run" class="primary">运行演示 →</button></div>
+ </section>
+ <div class="workspace">
+  <section class="panel steps"><div class="panelhead"><h2>执行链</h2><span id="count"></span></div>
+    <div id="steps"></div>
+    <p class="foot">点击步骤查看目标与产物</p>
+  </section>
+  <section class="panel detail"><div class="panelhead"><h2 id="title">步骤详情</h2><span id="badge" role="status"></span></div>
+   <div id="detail"></div>
+   <div id="actions"><a id="download" download="daming-weekly.md" hidden>下载周报 ↓</a><button id="restart" hidden>重置演示</button></div>
+  </section>
+ </div>
+ <section class="panel audit" id="audit">
+  <div class="panelhead"><h2>审计事件流</h2><a href="https://github.com/plutoczm/daming/tree/main/services/task-audit">查看服务源码 ↗</a></div>
+  <div class="flow"><div><span>PostgreSQL · 已入库</span><b id="saved">0</b></div><i>→</i>
+  <div><span>Redis Streams · 待处理</span><b id="pending">0</b></div><i>→</i>
+  <div><span>任务视图 · 已处理</span><b id="done">0</b></div></div>
+  <div class="lab"><p id="lab" role="status">运行后可模拟一条消息丢失，观察状态恢复。</p><button disabled id="lose">模拟消息丢失</button></div>
+  <details><summary>查看事件记录</summary><ol id="events"></ol></details>
+ </section>
+ <aside><b>本机实测</b><p>单进程、8 并发查询同一任务的 5 条历史事件，三轮吞吐量中位数 550.61 次/秒，P95 延迟中位数 16.98 ms。</p><a href="performance.html">查看三轮数据 ↗</a></aside>
+ <footer>此页使用合成任务和预设步骤，所有逻辑均在浏览器内运行。不会调用模型、连接数据库或读取本机文件。</footer>
+</main>
+</body></html>
