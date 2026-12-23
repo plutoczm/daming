@@ -1,13 +1,39 @@
-# 大铭 Daming
+# daming
 
-面向 **Windows 11 的本地多 Agent 治理与协作平台**。用户用自然语言（可附一份 **spec 大纲 + plan 文档**）提出目标；平台拆解任务、按真实能力选择 **DSH / Codex / Claude Code** 执行者、在花钱和危险操作前卡预算与授权、用独立证据验收，并把结果、费用、决策理由与审计记录给用户看。
+**[在线演示](https://plutoczm.github.io/daming/)　·　[交互式压测报告](https://plutoczm.github.io/daming/performance.html)　·　[任务审计源码](services/task-audit/)　·　[故障恢复测试](services/task-audit/tests/integration.py)**
 
-## 当前状态（截至 2026-11-18）
+daming 是面向本地项目的多 Agent 任务协作平台。执行引擎记录任务状态、审批和交付结果。独立的审计服务通过只读采集同步事件，提供历史查询、失败统计和消费积压监控。
 
-- **已落地**：单一 Engine + SQLite 事务/审计/Outbox；治理内核（现金预留、一次性授权、未知结果保留与人工核对）；三类执行器 Fixture 与 Codex/DSH 真实只读受治理任务；本机认证 HTTP + React 任务板（Lancer 风格流程画布、SSE、审批/审计/费用）；内置 Magpie Go headless 网关与安全管理；Lulu Connector；Autoloop 内核；身份/租户/MFA 与 BYOA 密钥；原生 Agent Linux 容器隔离（进行中）。
-- **进行中**：首版原生 Agent 真实交付（A–F：A1/B1 完成；B2/C1/C2 部分；D/E/F 未开始）。
-- **未完成门槛**：权威账单核销与单请求现金硬上限未达成，**生产付费派工默认关闭**；Claude Code 生产 Adapter、DSH/Claude 协议出口、飞书真实收发、Task 7 Linux 签到、Task 8 安装包尚未完成。
-- 产品形态、能力与边界以本 README 与代码为准。
+## 体验一次任务交付
+
+1. 打开[在线演示](https://plutoczm.github.io/daming/)，选择「双 Agent」或「主控派工」，点击「运行演示」。
+2. 查看各步输入与输出，下载由 12 条合成任务汇总出的 Markdown 周报。
+3. 点击「模拟消息丢失」，展开事件记录，观察已入库事件如何在补发后被确认，积压归零。
+
+GitHub Pages 在浏览器内模拟这两种协作流程，不需要登录或 API Key，页面不连接真实模型或数据库。演示把补发等待缩短为 3 秒。真实的 60 秒补发、消息接管及并发写入校验可在[本地容器测试](services/task-audit/README.md)中复现。公开仓库保留已有任务引擎和桌面端基线，本次独立增加审计服务及演示，未同步全部桌面端改动。
+
+## 后端实现
+
+| 场景 | 实现 |
+| --- | --- |
+| 任务执行与追溯 | [TypeScript 任务引擎](packages/core/src/) 与 [SQLite 存储](packages/store-sqlite/src/) 负责状态变更、事件和 Outbox。采集器只导出标识、序号、状态和时间等限定字段。 |
+| 重复事件与采集中断 | [FastAPI](services/task-audit/api.py) 区分读写权限。[PostgreSQL](services/task-audit/schema.sql) 通过唯一约束与事务校验游标，断点与事件同时提交。 |
+| Redis 离线与投递丢失 | [发布和消费进程](services/task-audit/stream.py) 从 PostgreSQL 领取待发记录，通过 Redis Streams 消费组处理。按序号更新状态，提交后确认，重复投递不会让状态回退。 |
+| 接口延迟和消息积压 | [Prometheus 与 Grafana](services/task-audit/monitoring/) 展示请求速率、耗时、积压和采集新鲜度。 |
+
+## 可复现实验
+
+本机 Docker Desktop Linux 容器，单 API 进程、单消费者，合成数据。8 并发循环查询同一任务的 5 条历史事件，三轮吞吐量中位数 **550.61 次/秒**，P95 延迟中位数 **16.98 ms**。隔离故障测试最终处理 1,014 条事件、203 个任务，积压归零。详细口径与限制见[实测记录](services/task-audit/BENCHMARK.md)。
+
+```sh
+# Node.js 24.18+（24.x）、pnpm 11.25.0、Python 3.10+、Docker Compose v2
+pnpm install --frozen-lockfile
+cd services/task-audit
+node --test tests/export.test.mjs
+python -X utf8 tests/integration.py
+```
+
+[演示源文件](showcase/)可直接用浏览器打开 index.html。桌面端的真实付费执行仍受预算、授权与核验限制。
 
 ## 工程校验
 
@@ -18,7 +44,7 @@
 - Node.js **>=24.18.0 <25**
 - pnpm **11.25.0**
 - TypeScript **5.9.3**、@types/node **24.19.2**（锁文件固定）
-- 可选 Python 工具环境：`D:/Anaconda3/envs/daming/python.exe`（3.12）；Node 主控不依赖 Conda 激活。
+- 可选 Python 工具环境：`python`（3.12）；Node 主控不依赖 Conda 激活。
 
 在项目根目录（Windows PowerShell / cmd）：
 
@@ -63,14 +89,14 @@ pnpm demo:task / demo:workflow / demo:governance / demo:model-gateway / demo:cod
 | packages/autoloop | Autoloop 事件→规则→run→Agent→卡片→tick 内核（vendored） |
 | apps/server | Host 装配、独占锁、账本、本机 HTTP/认证/路由、受治理模型与 Agent 调度 |
 | apps/web | React/Vite 任务板 + Lancer light-ui 动画；只使用公开 contracts |
-| services/damingd | 内置 Daming Go 网关（vendored 自 yetone/magpie 的精简 nogui 源码，仅保留供应商/账号/模型路由/网关；随大铭启动，无需外部 Magpie） |
+| services/damingd | 内置 daming Go 网关（vendored 自 yetone/magpie 的精简 nogui 源码，仅保留供应商/账号/模型路由/网关；随daming 启动，无需外部 Magpie） |
 | services/model-gateway-go | 历史单发送 Go 分支（¥5 烟测证据保留） |
 | scripts | 测试发现、TypeScript AST 架构检查、演示与验收脚本 |
 
-任务状态机只属于 core 的 Engine；source-protocol 与 session-contracts 不会独立调度任务。安装与测试不依赖 `D:/Projects/lancer` 或 `D:/Projects/agent-autoloop` 存在。
+任务状态机只属于 core 的 Engine；source-protocol 与 session-contracts 不会独立调度任务。安装与测试不依赖 `lancer` 或 `agent-autoloop` 存在。
 
 ## 许可
 
 - 第三方许可与来源：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、[licenses/upstream-reuse.json](licenses/upstream-reuse.json)
 
-大铭自有代码的开源许可尚未由创建者决定；复用的第三方 MIT 源码保留各自许可证。
+daming 自有代码的开源许可尚未由创建者决定；复用的第三方 MIT 源码保留各自许可证。

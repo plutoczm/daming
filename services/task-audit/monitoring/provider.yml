@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: daming
+    type: file
+    allowUiUpdates: false
+    options:
+      path: /etc/daming

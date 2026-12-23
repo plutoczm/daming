@@ -1,0 +1,54 @@
+services:
+  api:
+    environment:
+      AUDIT_SCRAPE_TOKEN: ${AUDIT_SCRAPE_TOKEN:?missing scrape token}
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    secrets: [scrape]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom-data:/prometheus
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d", "--storage.tsdb.retention.size=512MB"]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  grafana:
+    image: grafana/grafana:12.3.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${AUDIT_GRAFANA_PORT:-18732}:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/daming/dashboard.json
+      GF_DEFAULT_INSTANCE_NAME: daming
+    volumes:
+      - ./monitoring/source.yml:/etc/grafana/provisioning/datasources/audit.yaml:ro
+      - ./monitoring/provider.yml:/etc/grafana/provisioning/dashboards/audit.yaml:ro
+      - ./monitoring/dashboard.json:/etc/daming/dashboard.json:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+secrets:
+  scrape:
+    environment: AUDIT_SCRAPE_TOKEN
+volumes:
+  prom-data:
