@@ -1,19 +1,19 @@
 # daming
 
-**[桌面端交互演示](https://plutoczm.github.io/daming/)　·　[交互式压测报告](https://plutoczm.github.io/daming/performance.html)　·　[任务审计源码](services/task-audit/)　·　[故障恢复测试](services/task-audit/tests/integration.py)**
+**[在线体验](https://plutoczm.github.io/daming/)　·　[交互式压测报告](https://plutoczm.github.io/daming/performance.html)　·　[任务审计源码](services/task-audit/)　·　[故障恢复测试](services/task-audit/tests/integration.py)**
 
 daming 是面向本地项目的多 Agent 任务协作平台。执行引擎记录任务状态、审批和交付结果。独立的审计服务通过只读采集同步事件，提供历史查询、失败统计和消费积压监控。
 
-## 体验桌面工作流
+## 从任务看板生成一份周报
 
-1. 打开[在线演示](https://plutoczm.github.io/daming/)，从「工作概览」进入「体验项目协作」。也可以[直接进入团队周报群](https://plutoczm.github.io/daming/#room?project=demo-weekly)。
-2. 保留预填的周报任务，选择「双 Agent」或「主控派工」，勾选模拟运行并点击「发送任务」。查看群里各成员的回复，下载由 12 条合成任务汇总的 Markdown 周报。
-3. 进入「执行链」，选择 demo-weekly，点开节点查看上下游和任务详情。也可以去「收件箱」处理待办，或在「噜噜」发送「帮我整理本周任务」。
-4. 打开独立的[审计实验](https://plutoczm.github.io/daming/audit.html)，运行样例，再点击「模拟消息丢失」，观察补发后积压归零的过程。
+1. 打开[工作台](https://plutoczm.github.io/daming/)，点击「进入协作群」，或直接打开[团队周报群](https://plutoczm.github.io/daming/#room?project=team-weekly)。
+2. 选择「双 Agent」或「主控派工」，点击「发送任务」。在群里查看分工和审查结果，下载 Markdown 周报。
+3. 进入「执行链」查看任务依赖和各阶段记录。回到「总览」查看完成率，或在「噜噜」里发「帮我整理本周任务」。
+4. 在[审计实验](https://plutoczm.github.io/daming/audit.html)中点击「运行任务」，再点「模拟消息丢失」，查看事件补发和积压变化。
 
-在线演示使用桌面端的 React 页面、导航和样式。浏览器用合成数据模拟业务操作，刷新会重置任务和配置。无需登录或 API Key，请勿输入真实凭据。演示不访问本地项目、模型、飞书或数据库。审计实验将补发等待缩短到 3 秒，真实的 60 秒补发、消息接管及并发写入校验可用[本地容器测试](services/task-audit/README.md)复现。
+体验版以桌面端 React 界面和预设数据为起点，成员回复由浏览器生成，周报按当前任务记录统计。刷新后恢复初始状态。审计实验将补发时间缩短至 3 秒，服务端的 60 秒补发、消息接管和并发写入可用[容器测试](services/task-audit/README.md)复现。
 
-公开仓库保留原有桌面端源码基线，另含任务审计服务和网页演示构建产物。在线演示使用更新的桌面界面，未同步全部本地开发改动。
+仓库包含桌面端源码基线、任务审计服务和新版界面的网页构建产物。
 
 ## 后端实现
 
@@ -26,7 +26,7 @@ daming 是面向本地项目的多 Agent 任务协作平台。执行引擎记录
 
 ## 可复现实验
 
-本机 Docker Desktop Linux 容器，单 API 进程、单消费者，合成数据。8 并发循环查询同一任务的 5 条历史事件，三轮吞吐量中位数 **550.61 次/秒**，P95 延迟中位数 **16.98 ms**。隔离故障测试最终处理 1,014 条事件、203 个任务，积压归零。详细口径与限制见[实测记录](services/task-audit/BENCHMARK.md)。
+本机 Docker Desktop Linux 容器，单 API 进程、单消费者，使用固定测试集。8 并发循环查询同一任务的 5 条历史事件，三轮吞吐量中位数 **550.61 次/秒**，P95 延迟中位数 **16.98 ms**。隔离故障测试最终处理 1,014 条事件、203 个任务，积压归零。详细口径与限制见[实测记录](services/task-audit/BENCHMARK.md)。
 
 ```sh
 # Node.js 24.18+（24.x）、pnpm 11.25.0、Python 3.10+、Docker Compose v2
@@ -36,7 +36,7 @@ node --test tests/export.test.mjs
 python -X utf8 tests/integration.py
 ```
 
-本地预览[演示构建产物](showcase/)可在仓库根目录运行 `python -m http.server 8000 --bind 127.0.0.1 --directory showcase`，再访问 [localhost](http://127.0.0.1:8000/)。桌面端的真实付费执行仍受预算、授权与核验限制。
+本地预览[网页构建产物](showcase/)可在仓库根目录运行 `python -m http.server 8000 --bind 127.0.0.1 --directory showcase`，再访问 [localhost](http://127.0.0.1:8000/)。桌面端的真实付费执行仍受预算、授权与核验限制。
 
 ## 工程校验
 
