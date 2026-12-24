@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=1200">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>daming · 审计服务压测报告</title>
 <style>
@@ -32,8 +32,9 @@ dl{display:grid;grid-template-columns:1fr auto;gap:0;margin:0}dt,dd{border-top:1
 table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{border-bottom:1px solid var(--line);padding:12px}th{font-weight:500;color:var(--dim)}
 td:first-child,th:first-child{text-align:left}tr:last-child td{border:0}tr.picked{background:var(--soft)}.scroller{overflow:auto;margin-top:12px}
 details{margin-top:18px;padding:0 6px}summary{cursor:pointer;color:var(--dim)}details p{max-width:85ch;margin:10px 0}
-@media(max-width:810px){.grid{grid-template-columns:1fr}.summary{display:grid;grid-template-columns:1fr 1fr;gap:20px 0}.summary>div:nth-child(odd){padding:0;border:0}.summary>div{padding:0 0 0 15px}article,section{padding:18px}main{padding-top:20px}h1{font-size:23px}.plotline{grid-template-columns:46px 1fr 60px;gap:6px}.brand span{display:none}.legend{gap:10px}}
+
 @media print{.tabs,nav button{display:none}section,article{break-inside:avoid}*{print-color-adjust:exact}}
+@media screen {body{min-width:1200px}}
 </style>
 <header><nav><a class="brand" href="./index.html" style="text-decoration:none;color:inherit" aria-label="返回 daming 工作台"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5348da"/><path d="M8 21V11m8 14V7m8 12v-6" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>daming<span>任务审计服务</span></a><button id="theme">深色模式</button></nav></header>
 <main>

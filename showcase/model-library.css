@@ -58,21 +58,6 @@ button.ml-danger:hover {background:var(--bad-soft)}
 .ml-form label {display:grid;gap:7px;font-weight:500;min-width:0}
 .ml-form footer {grid-column:1/-1;margin:0 -22px}
 .ml-confirm {margin:22px;font-size:14px;line-height:1.75}
-@media(max-width:1020px){
-  .providers-page .pv-state {flex-wrap:wrap}
-  .ml-agent,.ml-custom {grid-template-columns:38px minmax(0,1fr) auto;gap:10px}
-  .ml-agent select {grid-column:1/-1}
-  .ml-agent button {grid-row:1;grid-column:3}
-}
-@media(max-width:710px){
-  .ml-body {grid-template-columns:100%;grid-template-rows:auto 1fr;height:60vh}
-  .ml-body nav {display:flex;padding:6px;border:0;overflow-x:auto}
-  .ml-body nav button {width:auto;flex:none}
-  .ml-body section {padding:12px}
-  .ml-dialog footer,.ml-tools {flex-wrap:wrap}
-  .ml-dialog footer>div {width:100%}
-  .ml-form {grid-template-columns:100%}
-}
 
 .ml-instructions {grid-column:1/-1}
 .ml-instructions span,.team-account label {display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -99,15 +84,6 @@ button.ml-danger:hover {background:var(--bad-soft)}
 .group-chat .pair-row {flex-wrap:wrap}
 .group-chat .ml-dialog .team-design-step select {width:100%;min-width:0;font-size:13px}
 .group-chat .pair-consent {display:flex;align-items:center;gap:6px}
-@media(max-width:1020px){
-  .ml-custom .ml-actions {grid-row:1;grid-column:3}
-}
-@media(max-width:730px){
-  .team-design-step {grid-template-columns:1fr 1fr}
-  .team-design-step pre {grid-column:1/-1}
-  .ml-row {flex-wrap:wrap}
-  .ml-top {flex-wrap:wrap}
-}
 
 .ml-dialog[open]:has(.team-design) {display:flex;flex-direction:column;overflow:hidden}
 .ml-dialog:has(.team-design)>:is(header,footer) {flex:none;background:var(--surface)}

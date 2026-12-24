@@ -102,20 +102,3 @@
 .event-options label { cursor:pointer; gap:8px; }
 .phone-sample { padding:20px; }
 .phone-sample strong { font-size:16px; }
-@media (max-width:1080px) {
-  .notice-layout { grid-template-columns:minmax(0,1fr); }
-  .group-shell { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); height:calc(100dvh - 174px); min-height:530px; }
-  .group-list { flex-direction:row; align-items:center; border-right:none; border-bottom:1px solid var(--line); padding:6px 10px; }
-  .group-list>* { flex:none; }
-  .group-list button { padding:6px 12px; max-width:240px; }
-  .group-list .group-archive { margin:0 0 0 auto; }
-  .group-chat>header,.group-chat>footer { padding:12px 16px; }
-}
-@media (max-width:800px) {
-  .root-docs,.event-options { grid-template-columns:minmax(0,1fr); }
-  .root-path { flex-wrap:wrap; }
-  .root-path input { flex-basis:100%; }
-  .daily-panel form>input { flex-basis:100%; }
-  .group-chat>footer textarea { height:68px; }
-  .group-chat>footer .pair-consent { flex:1; min-width:170px; }
-}
