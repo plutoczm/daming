@@ -277,8 +277,3 @@ html[data-theme="night"] ::selection { background: rgba(139, 135, 255, .28); }
 html[data-theme="night"] .status-pill, html[data-theme="night"] .state-pill { border-color: transparent; }
 html[data-theme="night"] .empty-art svg circle[fill="#4f46e5"] { fill: var(--brand); }
 html[data-theme="night"] .spinner-overlay { background: var(--overlay); }
-
-@media (max-width: 720px) {
-  .theme-toggle__label { display: none; }
-  .theme-toggle { padding: 6px 8px; }
-}

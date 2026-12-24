@@ -94,10 +94,7 @@
 .lulu-dispatch select { padding:7px; border:1px solid var(--line); border-radius:10px; min-width:0; max-width:100%; background:var(--surface); color:var(--ink); }
 .lulu-dispatch .primary-btn { justify-self:start; }
 .lulu-dispatch a { margin-inline-start:6px; }
-@media(max-width:620px) {
-  .chat-confirm { grid-template-columns:1fr 1fr; }
-  .chat-confirm span { grid-column:1/-1; }
-}
+
 .chat-sheet {
   color:var(--ink); background:var(--surface); width:min(620px,calc(100% - 36px)); max-height:82dvh;
   padding:0; border:1px solid var(--chat-line); border-radius:20px; box-shadow:var(--shadow-lg); overscroll-behavior:contain;
@@ -111,14 +108,7 @@
 .chat-model { text-decoration:none; color:var(--ink); padding:12px; gap:8px; border:1px solid var(--line); border-radius:12px; }
 .chat-model span { min-width:0; flex:1; text-align:right; overflow-wrap:anywhere; color:var(--muted); }
 .chat-clear { color:var(--bad); justify-self:start; }
-@media(max-width:1080px) {
-  .app-shell:has(.lulu-chat) { grid-template-rows:auto minmax(0,1fr); }
-  .chat-corner { margin-right:14px; }
-}
-@media(max-width:540px) {
-  .lulu-chat .lulu-messages { padding:0 12px; scrollbar-gutter:auto; }
-  .chat-composer { width:calc(100% - 24px); padding-bottom:12px; }
-}
+
 @media(hover:none) { .chat-actions { opacity:1; pointer-events:auto; } }
 @media(prefers-reduced-motion:no-preference) {
   .chat-actions,.chat-identity span,.chat-icon { transition:opacity .14s,background-color .14s; }

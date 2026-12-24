@@ -57,7 +57,3 @@
   .providers-page .pv-pill {margin-right:auto}
   .providers-page .pv-models {grid-column:1/-1}
 }
-@media (max-width:570px) {
-  .pd-options,.pd-fields {grid-template-columns:minmax(0,1fr)}
-  .pd-picker,.pd-fields {padding:14px}
-}
