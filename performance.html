@@ -35,9 +35,9 @@ details{margin-top:18px;padding:0 6px}summary{cursor:pointer;color:var(--dim)}de
 @media(max-width:810px){.grid{grid-template-columns:1fr}.summary{display:grid;grid-template-columns:1fr 1fr;gap:20px 0}.summary>div:nth-child(odd){padding:0;border:0}.summary>div{padding:0 0 0 15px}article,section{padding:18px}main{padding-top:20px}h1{font-size:23px}.plotline{grid-template-columns:46px 1fr 60px;gap:6px}.brand span{display:none}.legend{gap:10px}}
 @media print{.tabs,nav button{display:none}section,article{break-inside:avoid}*{print-color-adjust:exact}}
 </style>
-<header><nav><a class="brand" href="./index.html" style="text-decoration:none;color:inherit" aria-label="返回 daming 任务演示"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5348da"/><path d="M8 21V11m8 14V7m8 12v-6" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>daming<span>任务审计服务</span></a><button id="theme">深色模式</button></nav></header>
+<header><nav><a class="brand" href="./index.html" style="text-decoration:none;color:inherit" aria-label="返回 daming 工作台"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5348da"/><path d="M8 21V11m8 14V7m8 12v-6" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>daming<span>任务审计服务</span></a><button id="theme">深色模式</button></nav></header>
 <main>
-<div class="row intro"><div><h1>接口性能报告</h1><p id="note">本机回环 · 合成数据 · 离线报告</p></div>
+<div class="row intro"><div><h1>接口性能报告</h1><p id="note">本机回环 · 压测记录</p></div>
 <select id="run" aria-label="选择压测轮次"></select></div>
 <section>
 <div class="row"><h2>任务历史查询</h2><div class="tabs" role="group" aria-label="并发客户端数">
@@ -50,7 +50,7 @@ details{margin-top:18px;padding:0 6px}summary{cursor:pointer;color:var(--dim)}de
 <article><h2>批量事件写入</h2><div class="write"></div><dl></dl></article></div>
 <article><div class="row"><h2>查询数据对照</h2><small>每次响应含 5 条事件</small></div>
 <div class="scroller"><table><thead><tr><th>并发数</th><th>吞吐量（次/秒）</th><th>P50（ms）</th><th>P95（ms）</th><th>P99（ms）</th></tr></thead><tbody></tbody></table></div></article>
-<details><summary>测量方法与适用范围</summary><p>Windows 客户端通过本机回环访问 Docker Linux 容器，每个线程复用一个 HTTP 连接。每档每线程先预热 5 次，正式计时从发送请求到读完响应，按最近秩计算分位数。多轮汇总分别取各指标的中位数。</p><p>写入使用单连接顺序提交 120 批，每批 50 条。清空积压耗时从首批写入开始，到轮询首次确认积压为零。写入速率按 API 确认时间计算。测试不含模型调用或真实用户数据，不能据此推算生产容量。</p></details>
+<details><summary>测量方法与适用范围</summary><p>压测使用固定测试集。Windows 客户端通过本机回环访问 Docker Linux 容器，每个线程复用一个 HTTP 连接。每档每线程先预热 5 次，正式计时从发送请求到读完响应，按最近秩计算分位数。多轮汇总分别取各指标的中位数。</p><p>写入使用单连接顺序提交 120 批，每批 50 条。清空积压耗时从首批写入开始，到轮询首次确认积压为零。写入速率按 API 确认时间计算。测试不含模型调用或真实用户数据，不能据此推算生产容量。</p></details>
 </main>
 <script>
 const runs=[{"utc": "2026-12-22T17:43:42.743903+00:00", "mode": "synthetic-loopback", "ingest": {"requests": 120, "concurrency": 1, "duration_s": 0.6952, "requests_per_s": 172.62, "p50_ms": 5.804, "p95_ms": 7.713, "p99_ms": 9.184, "batch": 50, "events": 6000, "accepted_events_per_s": 8631.03, "drain_including_ingest_s": 1.252}, "history": [{"requests": 1200, "concurrency": 1, "duration_s": 2.1243, "requests_per_s": 564.89, "p50_ms": 1.721, "p95_ms": 1.987, "p99_ms": 2.21}, {"requests": 1200, "concurrency": 8, "duration_s": 2.1794, "requests_per_s": 550.61, "p50_ms": 14.353, "p95_ms": 16.977, "p99_ms": 19.034}, {"requests": 1200, "concurrency": 16, "duration_s": 2.2213, "requests_per_s": 540.22, "p50_ms": 29.527, "p95_ms": 36.654, "p99_ms": 40.104}]}, {"utc": "2026-12-22T17:47:03.371818+00:00", "mode": "synthetic-loopback", "ingest": {"requests": 120, "concurrency": 1, "duration_s": 0.7235, "requests_per_s": 165.85, "p50_ms": 5.85, "p95_ms": 7.71, "p99_ms": 11.426, "batch": 50, "events": 6000, "accepted_events_per_s": 8292.56, "drain_including_ingest_s": 1.259}, "history": [{"requests": 1200, "concurrency": 1, "duration_s": 2.0467, "requests_per_s": 586.31, "p50_ms": 1.655, "p95_ms": 1.926, "p99_ms": 2.19}, {"requests": 1200, "concurrency": 8, "duration_s": 2.1975, "requests_per_s": 546.08, "p50_ms": 14.391, "p95_ms": 17.459, "p99_ms": 19.242}, {"requests": 1200, "concurrency": 16, "duration_s": 2.2335, "requests_per_s": 537.27, "p50_ms": 29.771, "p95_ms": 36.737, "p99_ms": 40.563}]}, {"utc": "2026-12-22T17:49:24.473817+00:00", "mode": "synthetic-loopback", "ingest": {"requests": 120, "concurrency": 1, "duration_s": 0.7002, "requests_per_s": 171.38, "p50_ms": 5.912, "p95_ms": 7.952, "p99_ms": 8.979, "batch": 50, "events": 6000, "accepted_events_per_s": 8569.13, "drain_including_ingest_s": 1.225}, "history": [{"requests": 1200, "concurrency": 1, "duration_s": 2.22, "requests_per_s": 540.53, "p50_ms": 1.711, "p95_ms": 2.187, "p99_ms": 4.077}, {"requests": 1200, "concurrency": 8, "duration_s": 2.1156, "requests_per_s": 567.2, "p50_ms": 13.977, "p95_ms": 16.848, "p99_ms": 18.733}, {"requests": 1200, "concurrency": 16, "duration_s": 2.2268, "requests_per_s": 538.89, "p50_ms": 29.61, "p95_ms": 36.862, "p99_ms": 39.809}]}];
@@ -69,7 +69,7 @@ function render(){
  const group=$('#run').value==='all'?runs:[runs[Number($('#run').value)]];
  const rows=buttons.map((b,i)=>aggregate(group.map(r=>r.history[i])));
  const write=aggregate(group.map(r=>r.ingest)), r=rows[active];
- $('#note').textContent='本机回环 · 合成数据 · '+(group.length>1?group.length+' 轮独立测试':new Date(group[0].utc).toLocaleString('zh-CN'));
+ $('#note').textContent='本机回环 · '+(group.length>1?group.length+' 轮独立测试':new Date(group[0].utc).toLocaleString('zh-CN'));
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===active));
  $('.summary').innerHTML=[['查询吞吐量',r.requests_per_s,'次/秒'],['P50 延迟',r.p50_ms,'ms'],['P95 延迟',r.p95_ms,'ms'],['P99 延迟',r.p99_ms,'ms']].map(([label,v,u])=>'<div><p>'+label+'</p><strong>'+fmt(v)+'</strong><small>'+u+'</small></div>').join('');
  const top=Math.max(...rows.map(x=>x.p99_ms));

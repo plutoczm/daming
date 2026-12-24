@@ -12,3 +12,7 @@
  .app-main .topbar{display:none!important}
  .app-rail .rail-nav button,.app-rail .rail-actions button{min-height:31px}
 }
+
+.app-rail .edition-link{color:var(--muted);text-decoration:none;width:fit-content}
+.app-rail .edition-link:hover,.mobile-demo b a:hover{color:var(--brand);text-decoration:underline}
+.group-chat .composer-note{font-size:12px;color:var(--muted)}
